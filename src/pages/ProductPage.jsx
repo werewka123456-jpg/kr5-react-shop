@@ -1,5 +1,6 @@
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { products } from '../data/products';
+import { getProductById } from '../api/productsApi.js';
 
 function formatPrice(price) {
   return price.toLocaleString('ru-RU') + ' ₽';
@@ -7,8 +8,58 @@ function formatPrice(price) {
 
 function ProductPage() {
   const { productId } = useParams();
+  const [product, setProduct] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const product = products.find((item) => item.id === Number(productId));
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProduct() {
+      setIsLoading(true);
+      setError('');
+
+      try {
+        const data = await getProductById(productId, { signal: controller.signal });
+        setProduct(data);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Не удалось загрузить товар.');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadProduct();
+
+    return () => {
+      controller.abort();
+    };
+  }, [productId]);
+
+  if (isLoading) {
+    return (
+      <main className="app-main">
+        <section className="product-page section">
+          <p>Загрузка товара...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="app-main">
+        <section className="product-page section">
+          <h2>Ошибка</h2>
+          <p>{error}</p>
+          <Link className="button button--primary" to="/catalog">
+            Вернуться в каталог
+          </Link>
+        </section>
+      </main>
+    );
+  }
 
   if (!product) {
     return (
@@ -16,7 +67,6 @@ function ProductPage() {
         <section className="product-page section">
           <h2>Товар не найден</h2>
           <p>Проверьте адрес страницы или вернитесь в каталог.</p>
-
           <Link className="button button--primary" to="/catalog">
             Вернуться в каталог
           </Link>

@@ -212,3 +212,12 @@
   margin: 0 auto;
   padding: 24px;
 }
+
+.catalog-error {
+  padding: 16px;
+  border: 1px solid #B00020;
+  border-radius: 8px;
+  background-color: #fdf2f2;
+  color: #B00020;
+  margin-bottom: 16px;
+}
