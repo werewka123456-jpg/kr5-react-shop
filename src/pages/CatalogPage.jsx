@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { products } from '../data/products.js';
 import { getPreparedProducts } from '../utils/productUtils.js';
 import CatalogControls from '../components/CatalogControls.jsx';
@@ -8,7 +8,15 @@ function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [addedCount, setAddedCount] = useState(0);
+
+  const [addedCount, setAddedCount] = useState(() => {
+    const saved = localStorage.getItem('addedCount');
+    return saved ? Number(saved) : 0;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('addedCount', String(addedCount));
+  }, [addedCount]);
 
   const visibleProducts = getPreparedProducts(
     products,
@@ -17,7 +25,6 @@ function CatalogPage() {
     sortType
   );
 
-  // 3. Обработчик добавления товара (счётчик)
   function handleAddToCart() {
     setAddedCount((prevCount) => prevCount + 1);
   }
